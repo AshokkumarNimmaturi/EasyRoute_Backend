@@ -9,6 +9,8 @@ import com.logistics.platform.entity.Role;
 import com.logistics.platform.entity.User;
 import com.logistics.platform.repository.UserRepository;
 
+import org.springframework.lang.NonNull;
+
 @Component
 public class DataSeeder implements CommandLineRunner {
 
@@ -19,7 +21,7 @@ public class DataSeeder implements CommandLineRunner {
     private PasswordEncoder passwordEncoder;
 
     @Override
-    public void run(String... args) throws Exception {
+    public void run(@NonNull String... args) throws Exception {
         seedAdminUser();
         seedUserRateCards();
         seedCouriersAndRateCards();
