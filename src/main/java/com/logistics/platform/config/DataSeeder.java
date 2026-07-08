@@ -23,10 +23,93 @@ public class DataSeeder implements CommandLineRunner {
         seedAdminUser();
         seedUserRateCards();
         seedCouriersAndRateCards();
+        seedLandingPageData();
+        seedVersionControlInfo();
     }
 
     @Autowired
     private com.logistics.platform.repository.UserRateCardRepository userRateCardRepository;
+    
+    @Autowired
+    private com.logistics.platform.repository.UiMetadataRepository uiMetadataRepository;
+
+    private void seedLandingPageData() {
+        if (uiMetadataRepository.findByCategory("LANDING_PAGE_DATA").isEmpty()) {
+            System.out.println("DataSeeder: Seeding Landing Page Metadata...");
+            String jsonPayload = """
+                {
+                  "hero": {
+                    "badge": "Next-Gen Smart Logistics",
+                    "title": "Consolidate Freight. <br/><span class=\\"gradient-text\\">Cut Shipping Costs.</span>",
+                    "subtitle": "EasyRoute connects corporate shippers with pre-verified logistics carriers. We pool smaller consignments along matching routes, optimizing empty carriage spaces to cut shipping costs by up to 40%."
+                  },
+                  "features": {
+                    "heading": "Why Choose EasyRoute?",
+                    "subheading": "Our unified digital registry eliminates brokerage margins. Get direct carrier pairing with full workflow status transparency.",
+                    "list": [
+                      {
+                        "title": "Smart Load Consolidation",
+                        "description": "Our system matches smaller bookings going to identical sorting hubs. Consolidate your cargo onto a shared driver run to pay fraction rates.",
+                        "icon": "LayerGroup"
+                      },
+                      {
+                        "title": "100% Pre-Verified Carriers",
+                        "description": "Vehicles must upload active registration certificates, commercial driver licenses, and cargo liability policies.",
+                        "icon": "ShieldAlt"
+                      },
+                      {
+                        "title": "End-to-End Tracking",
+                        "description": "From dispatch confirmation to pickup partner handovers and final gate delivery, every waypoint updates live in the dashboard.",
+                        "icon": "LocationArrow"
+                      }
+                    ]
+                  },
+                  "fleet": {
+                    "heading": "Flexible Verified Carrier Fleet",
+                    "subheading": "We register a wide array of transporter vehicles configured for specific transit routes. This allows shippers to scale capacity on-demand.",
+                    "list": [
+                      { "title": "Light Commercial Vehicles (LCVs):", "desc": "Max 1.5 - 3.5 Tons (Intra-city deliveries)" },
+                      { "title": "Medium Duty Trucks (MDTs):", "desc": "Max 5 - 12 Tons (Inter-city hubs)" },
+                      { "title": "Heavy Duty Freighters:", "desc": "Up to 25 Tons (Long-haul highway routes)" },
+                      { "title": "Refrigerated Cargo Units:", "desc": "Climate control for perishables" }
+                    ]
+                  },
+                  "stats": {
+                    "heading": "Engineered for Performance",
+                    "subheading": "We hold our pickup partners and driver networks to high service agreements.",
+                    "list": [
+                      { "value": "99.8%", "label": "On-Time Dispatch Rate", "desc": "Routes map instantly to active available haulers, meaning minimal processing delay in hubs.", "icon": "TachometerAlt" },
+                      { "value": "100%", "label": "Verified Documentation", "desc": "Mandatory background verification checks for every driver profile and carrier insurance record.", "icon": "ShieldAlt" },
+                      { "value": "50+", "label": "Consolidation Hubs", "desc": "Strategically mapped pickup sorting points across major commercial corridors.", "icon": "MapMarkerAlt" }
+                    ]
+                  }
+                }
+                """;
+            
+            com.logistics.platform.entity.UiMetadata metadata = com.logistics.platform.entity.UiMetadata.builder()
+                .category("LANDING_PAGE_DATA")
+                .value(jsonPayload)
+                .build();
+            uiMetadataRepository.save(metadata);
+        }
+    }
+
+    private void seedVersionControlInfo() {
+        if (uiMetadataRepository.findByCategory("VERSION_CONTROL_INFO").isEmpty()) {
+            System.out.println("DataSeeder: Seeding Version Control Metadata...");
+            String jsonPayload = """
+                {
+                  "title": "Understanding Version Control",
+                  "description": "Version control ensures that mobile client installations (like Android and iOS apps) seamlessly integrate with the correct API schemas. Since mobile apps cannot be instantly updated across all users' devices, maintaining backward-compatible API versions (like V1 and V2) is critical. This matrix allows administrators to mandate forced upgrades for deprecated versions and route legacy traffic correctly, preventing broken features in older app installations."
+                }
+                """;
+            com.logistics.platform.entity.UiMetadata metadata = com.logistics.platform.entity.UiMetadata.builder()
+                .category("VERSION_CONTROL_INFO")
+                .value(jsonPayload)
+                .build();
+            uiMetadataRepository.save(metadata);
+        }
+    }
 
     private void seedUserRateCards() {
         if (userRateCardRepository.count() > 0) return;

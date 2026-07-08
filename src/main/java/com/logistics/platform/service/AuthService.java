@@ -54,21 +54,6 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        if (request.getRole() == Role.ROLE_DRIVER && request.getRegistrationNumber() != null) {
-            Truck truck = Truck.builder()
-                    .owner(savedUser)
-                    .registrationNumber(request.getRegistrationNumber())
-                    .truckType(request.getTruckType())
-                    .capacityTons(request.getCapacityTons())
-                    .rcDocumentUrl(request.getRcDocumentUrl())
-                    .licenseUrl(request.getLicenseUrl())
-                    .isVerified(false)
-                    .rateCardAccepted(true)
-                    .isAvailable(true)
-                    .build();
-            truckRepository.save(truck);
-        }
-
         // Generate token upon registration
         String jwt = tokenProvider.generateToken(savedUser.getEmail());
 

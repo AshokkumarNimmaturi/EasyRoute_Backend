@@ -12,6 +12,8 @@ import com.logistics.platform.exception.ResourceNotFoundException;
 import com.logistics.platform.repository.ShipmentRepository;
 import com.logistics.platform.repository.TruckRepository;
 import com.logistics.platform.repository.UserRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,8 @@ public class ShipmentService {
     private final UserRepository userRepository;
     private final TruckRepository truckRepository;
     private final AuditLogService AuditLogService;
+    private final RabbitTemplate rabbitTemplate;
+    private final ObjectMapper objectMapper;
 
     @Value("${razorpay.key.id}")
     private String razorpayKeyId;
@@ -242,6 +246,8 @@ public class ShipmentService {
         String notes = "Assigned truck: " + truck.getRegistrationNumber();
         AuditLogService.logAction(admin, "ASSIGN_TRUCK", "SHIPMENT", shipmentId, notes, ipAddress);
 
+        sendAssignmentNotification(savedShipment);
+
         return mapToResponse(savedShipment);
     }
 
@@ -274,6 +280,8 @@ public class ShipmentService {
 
             AuditLogService.logAction(admin, "BULK_ASSIGN_TRUCK", "SHIPMENT", shipment.getId(),
                     "Bulk assigned to truck: " + truck.getRegistrationNumber(), ipAddress);
+
+            sendAssignmentNotification(saved);
 
             responses.add(mapToResponse(saved));
         }
@@ -535,5 +543,26 @@ public class ShipmentService {
                 .totalWeightKg(totalWeight)
                 .estimatedCost(estimatedCost)
                 .build();
+    }
+
+    private void sendAssignmentNotification(Shipment shipment) {
+        try {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("to", shipment.getCustomer().getEmail());
+            payload.put("subject", "Your EasyRoute Shipment has been Assigned!");
+            payload.put("body", "Hello " + shipment.getCustomer().getName() + ",\n\n" +
+                    "Great news! Your shipment (Tracking: " + shipment.getTrackingNumber() + ") has been assigned to a transporter.\n" +
+                    "Truck Registration: " + shipment.getTruck().getRegistrationNumber() + "\n" +
+                    "Driver Name: " + shipment.getTruck().getOwner().getName() + "\n" +
+                    "Driver Phone: " + shipment.getTruck().getOwner().getPhone() + "\n\n" +
+                    "Thank you for using EasyRoute!");
+            payload.put("type", "EMAIL");
+
+            String message = objectMapper.writeValueAsString(payload);
+            rabbitTemplate.convertAndSend("notification_exchange", "notification_routing_key", message);
+            System.out.println("Published assignment notification to RabbitMQ for shipment: " + shipment.getTrackingNumber());
+        } catch (Exception e) {
+            System.err.println("Failed to publish notification to RabbitMQ: " + e.getMessage());
+        }
     }
 }

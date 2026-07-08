@@ -37,11 +37,4 @@ public class RegisterRequest {
 
     @NotNull(message = "Role is required")
     private Role role;
-
-    // Driver specific fields
-    private String registrationNumber;
-    private com.logistics.platform.entity.TruckType truckType;
-    private java.math.BigDecimal capacityTons;
-    private String rcDocumentUrl;
-    private String licenseUrl;
 }
