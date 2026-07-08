@@ -96838,3 +96838,216 @@ com.netflix.discovery.shared.transport.TransportException: Cannot execute reques
 	at org.springframework.boot.devtools.restart.Restarter$LeakSafeThread.run(Restarter.java:607) ~[spring-boot-devtools-3.3.0.jar:3.3.0]
 
 2026-07-08T19:02:20.382+05:30  INFO 17888 --- [CORE-SERVICE] [Thread-7] com.netflix.discovery.DiscoveryClient    : Completed shut down of DiscoveryClient
+2026-07-08T19:02:44.394+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] c.l.p.LogisticsPlatformApplication       : Starting LogisticsPlatformApplication using Java 17.0.12 with PID 17888 (C:\Users\nimma\OneDrive\Desktop\Easy_Route\EasyRoute_Backend\target\classes started by nimma in C:\Users\nimma\OneDrive\Desktop\Easy_Route\EasyRoute_Backend)
+2026-07-08T19:02:44.394+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] c.l.p.LogisticsPlatformApplication       : Running with Spring Boot v3.3.0, Spring v6.1.8
+2026-07-08T19:02:44.395+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] c.l.p.LogisticsPlatformApplication       : No active profile set, falling back to 1 default profile: "default"
+2026-07-08T19:02:45.056+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-07-08T19:02:45.159+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 102 ms. Found 15 JPA repository interfaces.
+2026-07-08T19:02:45.275+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.cloud.context.scope.GenericScope     : BeanFactory id=22fdc6ff-df80-317c-bad0-0941e669d581
+2026-07-08T19:02:45.357+05:30  WARN 17888 --- [CORE-SERVICE] [restartedMain] trationDelegate$BeanPostProcessorChecker : Bean 'org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig' of type [org.springframework.cloud.client.loadbalancer.LoadBalancerAutoConfiguration$DeferringLoadBalancerInterceptorConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [lbRestClientPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-07-08T19:02:45.359+05:30  WARN 17888 --- [CORE-SERVICE] [restartedMain] trationDelegate$BeanPostProcessorChecker : Bean 'deferringLoadBalancerInterceptor' of type [org.springframework.cloud.client.loadbalancer.DeferringLoadBalancerInterceptor] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [lbRestClientPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.
+2026-07-08T19:02:45.361+05:30  WARN 17888 --- [CORE-SERVICE] [restartedMain] trationDelegate$BeanPostProcessorChecker : Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). The currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor] is declared through a non-static factory method on that class; consider declaring it as static instead.
+2026-07-08T19:02:45.367+05:30  WARN 17888 --- [CORE-SERVICE] [restartedMain] trationDelegate$BeanPostProcessorChecker : Bean 'org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig' of type [org.springframework.cloud.client.loadbalancer.reactive.LoadBalancerBeanPostProcessorAutoConfiguration$ReactorDeferringLoadBalancerFilterConfig] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.
+2026-07-08T19:02:45.367+05:30  WARN 17888 --- [CORE-SERVICE] [restartedMain] trationDelegate$BeanPostProcessorChecker : Bean 'reactorDeferringLoadBalancerExchangeFilterFunction' of type [org.springframework.cloud.client.loadbalancer.reactive.DeferringLoadBalancerExchangeFilterFunction] is not eligible for getting processed by all BeanPostProcessors (for example: not eligible for auto-proxying). Is this bean getting eagerly injected into a currently created BeanPostProcessor [loadBalancerWebClientBuilderBeanPostProcessor]? Check the corresponding BeanPostProcessor declaration and its dependencies.
+2026-07-08T19:02:45.553+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-07-08T19:02:45.554+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-08T19:02:45.554+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.24]
+2026-07-08T19:02:45.670+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.a.c.c.C.[Tomcat-5].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-07-08T19:02:45.670+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1272 ms
+2026-07-08T19:02:45.771+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-07-08T19:02:45.775+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-07-08T19:02:45.795+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-07-08T19:02:45.797+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-07-08T19:02:45.854+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@508522a1
+2026-07-08T19:02:45.854+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-07-08T19:02:45.866+05:30  WARN 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-07-08T19:02:46.256+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-07-08T19:02:46.285+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists audit_logs 
+       alter column notes set data type TEXT
+2026-07-08T19:02:46.299+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists shipment_items 
+       alter column description set data type TEXT
+2026-07-08T19:02:46.303+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists support_tickets 
+       alter column admin_reply set data type TEXT
+2026-07-08T19:02:46.304+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists support_tickets 
+       alter column description set data type TEXT
+2026-07-08T19:02:46.308+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists trucks 
+       alter column insurance_url set data type TEXT
+2026-07-08T19:02:46.309+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists trucks 
+       alter column license_url set data type TEXT
+2026-07-08T19:02:46.310+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists trucks 
+       alter column rc_document_url set data type TEXT
+2026-07-08T19:02:46.311+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists ui_metadata 
+       alter column value set data type TEXT
+2026-07-08T19:02:46.313+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    alter table if exists users 
+       alter column bio set data type TEXT
+2026-07-08T19:02:46.523+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-07-08T19:02:46.671+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] c.l.p.security.JwtAuthenticationFilter   : Filter 'jwtAuthenticationFilter' configured for use
+2026-07-08T19:02:46.671+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] c.l.p.config.RequestLoggingFilter        : Filter 'requestLoggingFilter' configured for use
+2026-07-08T19:02:47.146+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name customUserDetailsService
+2026-07-08T19:02:47.283+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        um1_0.id,
+        um1_0.category,
+        um1_0.value 
+    from
+        ui_metadata um1_0 
+    where
+        um1_0.category=?
+2026-07-08T19:02:47.290+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        um1_0.id,
+        um1_0.category,
+        um1_0.value 
+    from
+        ui_metadata um1_0 
+    where
+        um1_0.category=?
+2026-07-08T19:02:47.292+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        um1_0.id,
+        um1_0.category,
+        um1_0.value 
+    from
+        ui_metadata um1_0 
+    where
+        um1_0.category=?
+2026-07-08T19:02:47.468+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerMapping : 62 mappings in 'requestMappingHandlerMapping'
+2026-07-08T19:02:47.489+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] o.s.w.s.handler.SimpleUrlHandlerMapping  : Patterns [/webjars/**, /**, /swagger-ui*/*swagger-initializer.js, /swagger-ui*/**] in 'resourceHandlerMapping'
+2026-07-08T19:02:47.521+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@29ff4417, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5160e35f, org.springframework.security.web.context.SecurityContextHolderFilter@5d77ba5f, org.springframework.security.web.header.HeaderWriterFilter@4d76f822, org.springframework.security.web.authentication.logout.LogoutFilter@e4ed532, com.logistics.platform.security.JwtAuthenticationFilter@30c06bc9, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@51ccc210, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@2b0187e3, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@42839bd8, org.springframework.security.web.session.SessionManagementFilter@1d9b1a9f, org.springframework.security.web.access.ExceptionTranslationFilter@3f567c35, org.springframework.security.web.access.intercept.AuthorizationFilter@1ebcfcf1]
+2026-07-08T19:02:47.599+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] s.w.s.m.m.a.RequestMappingHandlerAdapter : ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+2026-07-08T19:02:47.612+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] .m.m.a.ExceptionHandlerExceptionResolver : ControllerAdvice beans: 2 @ExceptionHandler, 1 ResponseBodyAdvice
+2026-07-08T19:02:47.862+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : LiveReload server is running on port 35729
+2026-07-08T19:02:48.399+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestTemplate.
+2026-07-08T19:02:48.692+05:30  WARN 17888 --- [CORE-SERVICE] [restartedMain] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-07-08T19:02:48.761+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-07-08T19:02:48.773+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-07-08T19:02:48.773+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-07-08T19:02:48.794+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-07-08T19:02:48.794+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-07-08T19:02:48.794+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-07-08T19:02:48.794+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-07-08T19:02:48.794+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-07-08T19:02:48.794+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-07-08T19:02:48.794+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-07-08T19:02:48.801+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/
+2026-07-08T19:02:48.821+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:02:48.827+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:02:48.828+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:02:48.833+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-07-08T19:02:48.836+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
+2026-07-08T19:02:48.837+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-07-08T19:02:48.839+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1783517568839 with initial instances count: 3
+2026-07-08T19:02:48.875+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application CORE-SERVICE with eureka with status UP
+2026-07-08T19:02:48.875+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1783517568875, current=UP, previous=STARTING]
+2026-07-08T19:02:48.876+05:30  INFO 17888 --- [CORE-SERVICE] [DiscoveryClient-InstanceInfoReplicator-0] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081: registering service...
+2026-07-08T19:02:48.884+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-InstanceInfoReplicator-0] o.s.web.client.RestTemplate              : HTTP POST http://localhost:8761/eureka/apps/CORE-SERVICE
+2026-07-08T19:02:48.884+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-InstanceInfoReplicator-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:02:48.887+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-07-08T19:02:48.888+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 8081
+2026-07-08T19:02:48.893+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-InstanceInfoReplicator-0] o.s.web.client.RestTemplate              : Writing [InstanceInfo [instanceId = host.docker.internal:CORE-SERVICE:8081, appName = CORE-SERVICE, hostName = 10.10.11.203, status = UP, ipAddr = 10.10.11.203, port = 8081, securePort = 443, dataCenterInfo = com.netflix.appinfo.MyDataCenterInfo@506cb2b3] as "application/json"
+2026-07-08T19:02:48.899+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-InstanceInfoReplicator-0] o.s.web.client.RestTemplate              : Response 204 NO_CONTENT
+2026-07-08T19:02:48.900+05:30  INFO 17888 --- [CORE-SERVICE] [DiscoveryClient-InstanceInfoReplicator-0] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081 - registration status: 204
+2026-07-08T19:02:49.453+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] c.l.p.LogisticsPlatformApplication       : Started LogisticsPlatformApplication in 5.437 seconds (process running for 1559.867)
+2026-07-08T19:02:49.456+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        u1_0.id 
+    from
+        users u1_0 
+    where
+        u1_0.email=? 
+    fetch
+        first ? rows only
+2026-07-08T19:02:49.462+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        count(*) 
+    from
+        user_rate_cards urc1_0
+2026-07-08T19:02:49.469+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        count(*) 
+    from
+        couriers c1_0
+2026-07-08T19:02:49.472+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        um1_0.id,
+        um1_0.category,
+        um1_0.value 
+    from
+        ui_metadata um1_0 
+    where
+        um1_0.category=?
+2026-07-08T19:02:49.474+05:30 DEBUG 17888 --- [CORE-SERVICE] [restartedMain] org.hibernate.SQL                        : 
+    select
+        um1_0.id,
+        um1_0.category,
+        um1_0.value 
+    from
+        ui_metadata um1_0 
+    where
+        um1_0.category=?
+2026-07-08T19:02:49.481+05:30  INFO 17888 --- [CORE-SERVICE] [restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation unchanged
+2026-07-08T19:03:18.843+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:03:18.844+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:03:18.844+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:03:18.851+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:03:18.856+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:03:18.857+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:03:18.857+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:03:48.872+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:03:48.873+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:03:48.877+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:03:48.877+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:03:48.888+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:03:48.889+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:03:48.889+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:04:18.924+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:04:18.925+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:04:18.927+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:04:18.927+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:04:18.940+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:04:18.941+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:04:18.943+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:04:48.957+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:04:48.957+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:04:48.976+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:04:48.989+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:04:48.990+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:04:48.994+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:04:48.994+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:05:18.982+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:05:18.983+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:05:19.000+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:05:19.002+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:05:19.002+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:05:19.005+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:05:19.005+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:05:49.007+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:05:49.010+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:05:49.022+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:05:49.022+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:05:49.025+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:05:49.034+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:05:49.034+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:06:19.037+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:06:19.039+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:06:19.040+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:06:19.040+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:06:19.059+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:06:19.059+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:06:19.059+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
+2026-07-08T19:06:49.065+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : HTTP GET http://localhost:8761/eureka/apps/delta
+2026-07-08T19:06:49.066+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:06:49.071+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : HTTP PUT http://localhost:8761/eureka/apps/CORE-SERVICE/host.docker.internal:CORE-SERVICE:8081?status=UP&lastDirtyTimestamp=1783517568875
+2026-07-08T19:06:49.072+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Accept=[application/json, application/*+json]
+2026-07-08T19:06:49.089+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-HeartbeatExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:06:49.097+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Response 200 OK
+2026-07-08T19:06:49.097+05:30 DEBUG 17888 --- [CORE-SERVICE] [DiscoveryClient-CacheRefreshExecutor-0] o.s.web.client.RestTemplate              : Reading to [org.springframework.cloud.netflix.eureka.http.EurekaApplications]
