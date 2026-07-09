@@ -22,6 +22,11 @@ import com.logistics.platform.entity.Truck;
 import com.logistics.platform.entity.Role;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
+import java.util.HashMap;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -32,6 +37,8 @@ public class AuthService {
     private final JwtTokenProvider tokenProvider;
     private final TruckRepository truckRepository;
     private final AuditLogService auditLogService;
+    private final RabbitTemplate rabbitTemplate;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -56,6 +63,24 @@ public class AuthService {
 
         // Generate token upon registration
         String jwt = tokenProvider.generateToken(savedUser.getEmail());
+
+        // Send Welcome Email
+        try {
+            Map<String, Object> model = new HashMap<>();
+            model.put("name", savedUser.getName());
+            
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("to", savedUser.getEmail());
+            payload.put("subject", "Welcome to EasyRoute!");
+            payload.put("template", "user_registered");
+            payload.put("model", model);
+            payload.put("type", "EMAIL");
+
+            String message = objectMapper.writeValueAsString(payload);
+            rabbitTemplate.convertAndSend("notification_exchange", "notification_routing_key", message);
+        } catch (Exception e) {
+            System.err.println("Failed to send welcome email: " + e.getMessage());
+        }
 
         return AuthResponse.builder()
                 .token(jwt)

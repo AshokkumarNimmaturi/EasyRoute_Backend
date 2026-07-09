@@ -61,6 +61,14 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.success("Users retrieved successfully", users));
     }
 
+    @PostMapping("/notify/force")
+    public ResponseEntity<ApiResponse<Void>> sendManualNotification(
+            @Valid @RequestBody com.logistics.platform.dto.request.ForceNotificationRequest request) {
+        
+        adminService.sendManualNotification(request);
+        return ResponseEntity.ok(ApiResponse.success("Manual notification dispatched successfully", null));
+    }
+
     @PutMapping("/users/{id}/suspend")
     public ResponseEntity<ApiResponse<UserProfileResponse>> suspendUser(
             @PathVariable("id") UUID id,

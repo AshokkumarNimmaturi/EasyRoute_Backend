@@ -19,6 +19,11 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
+import java.util.HashMap;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -29,6 +34,8 @@ public class AdminService {
     private final ShipmentRepository shipmentRepository;
     private final AuditLogRepository AuditLogRepository;
     private final AuditLogService AuditLogService;
+    private final RabbitTemplate rabbitTemplate;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public UserProfileResponse suspendUser(UUID userId, boolean suspend, String reason, User admin, String ipAddress) {
@@ -46,7 +53,59 @@ public class AdminService {
         String action = suspend ? "SUSPEND_USER" : "REINSTATE_USER";
         AuditLogService.logAction(admin, action, "USER", userId, reason, ipAddress);
 
+        // Send Email Notification
+        try {
+            Map<String, Object> model = new HashMap<>();
+            model.put("reason", reason != null ? reason : "Violation of terms");
+            
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("to", saved.getEmail());
+            payload.put("subject", suspend ? "Important: Your EasyRoute Account Has Been Suspended" : "Your EasyRoute Account is Active Again!");
+            payload.put("template", suspend ? "user_suspended" : "user_reinstated");
+            payload.put("model", model);
+            payload.put("type", "EMAIL");
+
+            String message = objectMapper.writeValueAsString(payload);
+            rabbitTemplate.convertAndSend("notification_exchange", "notification_routing_key", message);
+        } catch (Exception e) {
+            System.err.println("Failed to send suspension/reinstate email: " + e.getMessage());
+        }
+
         return mapToUserResponse(saved);
+    }
+
+    public void sendManualNotification(com.logistics.platform.dto.request.ForceNotificationRequest request) {
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("subject", request.getSubject());
+            payload.put("body", request.getMessage());
+            payload.put("type", "EMAIL");
+
+            if ("ALL".equalsIgnoreCase(request.getTarget())) {
+                List<User> allUsers = userRepository.findAll();
+                for (User u : allUsers) {
+                    if (u.getEmail() != null) {
+                        payload.put("to", u.getEmail());
+                        String message = objectMapper.writeValueAsString(payload);
+                        rabbitTemplate.convertAndSend("notification_exchange", "notification_routing_key", message);
+                    }
+                }
+            } else if ("INDIVIDUAL".equalsIgnoreCase(request.getTarget())) {
+                if (request.getUserId() == null) {
+                    throw new BadRequestException("User ID is required for INDIVIDUAL notifications");
+                }
+                User u = userRepository.findById(request.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+                payload.put("to", u.getEmail());
+                String message = objectMapper.writeValueAsString(payload);
+                rabbitTemplate.convertAndSend("notification_exchange", "notification_routing_key", message);
+            } else {
+                throw new BadRequestException("Invalid target type");
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to send manual notification: " + e.getMessage());
+            throw new RuntimeException("Failed to dispatch notification");
+        }
     }
 
     public List<UserProfileResponse> getAllUsers(Role role, String search) {
