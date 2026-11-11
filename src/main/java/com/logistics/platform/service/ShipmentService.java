@@ -1,5 +1,7 @@
 package com.logistics.platform.service;
 
+import com.logistics.platform.client.PaymentServiceClient;
+import com.logistics.platform.client.PaymentOrderResult;
 import com.logistics.platform.dto.ShipmentItemDTO;
 import com.logistics.platform.dto.request.AssignmentRequest;
 import com.logistics.platform.dto.request.BulkAssignmentRequest;
@@ -9,6 +11,7 @@ import com.logistics.platform.dto.response.ShipmentResponse;
 import com.logistics.platform.entity.*;
 import com.logistics.platform.exception.BadRequestException;
 import com.logistics.platform.exception.ResourceNotFoundException;
+import com.logistics.platform.exception.ServiceUnavailableException;
 import com.logistics.platform.repository.ShipmentRepository;
 import com.logistics.platform.repository.TruckRepository;
 import com.logistics.platform.repository.UserRepository;
@@ -40,6 +43,7 @@ public class ShipmentService {
     private final AuditLogService AuditLogService;
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper;
+    private final PaymentServiceClient paymentServiceClient;
 
     @Value("${razorpay.key.id}")
     private String razorpayKeyId;
@@ -54,6 +58,18 @@ public class ShipmentService {
 
         if (customer.getRole() != Role.ROLE_CUSTOMER) {
             throw new BadRequestException("Only users with role CUSTOMER can book shipments");
+        }
+
+        // 1. Idempotency Check: Prevent duplicate bookings/charges
+        if (request.getIdempotencyKey() != null && !request.getIdempotencyKey().isBlank()) {
+            java.util.Optional<Shipment> existing = shipmentRepository.findByIdempotencyKey(request.getIdempotencyKey());
+            if (existing.isPresent()) {
+                ShipmentResponse resp = mapToResponse(existing.get());
+                resp.setPaymentGatewayStatusCode(200);
+                resp.setPaymentGatewayResponseBody("{\"idempotent\": true, \"message\": \"Duplicate request intercepted. Returning existing shipment.\"}");
+                resp.setPaymentGatewayFallbackActive(false);
+                return resp;
+            }
         }
 
         // Calculate total weight and estimate cost using extracted method
@@ -85,6 +101,7 @@ public class ShipmentService {
                 .status(ShipmentStatus.PENDING)
                 .paymentStatus(PaymentStatus.PENDING)
                 .paymentMode(request.getPaymentMode() != null ? request.getPaymentMode().toUpperCase() : "ONLINE")
+                .idempotencyKey(request.getIdempotencyKey())
                 .scheduledPickupTime(request.getScheduledPickupTime())
                 .items(new ArrayList<>())
                 .build();
@@ -103,20 +120,22 @@ public class ShipmentService {
             });
         }
 
-        // Generate Razorpay Order only if paymentMode is ONLINE
+        // 2. Call Decoupled Payment Microservice with Fallback
+        PaymentOrderResult paymentResult = null;
         if ("ONLINE".equals(shipment.getPaymentMode())) {
-            try {
-                RazorpayClient razorpay = new RazorpayClient(razorpayKeyId, razorpayKeySecret);
-                JSONObject orderRequest = new JSONObject();
-                // Amount in paise
-                orderRequest.put("amount", estimatedCost.multiply(BigDecimal.valueOf(100)).intValue());
-                orderRequest.put("currency", "INR");
-                orderRequest.put("receipt", "receipt_" + System.currentTimeMillis());
-                
-                Order order = razorpay.orders.create(orderRequest);
-                shipment.setRazorpayOrderId(order.get("id"));
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to generate Razorpay order: " + e.getMessage());
+            paymentResult = paymentServiceClient.createPaymentOrder(
+                    shipment.getId(),
+                    estimatedCost,
+                    customer.getEmail(),
+                    request.getIdempotencyKey()
+            );
+
+            if (paymentResult.isSuccess()) {
+                shipment.setRazorpayOrderId(paymentResult.getOrderId());
+                shipment.setPaymentStatus(PaymentStatus.PENDING);
+            } else {
+                // FAIL-FAST POLICY: Return HTTP 503 if payment service is down
+                throw new ServiceUnavailableException("Payment Service is currently unavailable (503). Shipment booking rejected. Please try again later.");
             }
         }
 
@@ -124,7 +143,16 @@ public class ShipmentService {
 
         AuditLogService.logAction(customer, "SHIPMENT_CREATED", "SHIPMENT", savedShipment.getId(), "Shipment booked with tracking " + savedShipment.getTrackingNumber(), "0.0.0.0");
 
-        return mapToResponse(savedShipment);
+        ShipmentResponse response = mapToResponse(savedShipment);
+        if (paymentResult != null) {
+            response.setPaymentGatewayStatusCode(paymentResult.getHttpStatusCode());
+            response.setPaymentGatewayResponseBody(paymentResult.getRawResponseBody());
+            response.setPaymentGatewayFallbackActive(paymentResult.isFallbackActive());
+            if (paymentResult.getRazorpayKeyId() != null) {
+                response.setRazorpayKey(paymentResult.getRazorpayKeyId());
+            }
+        }
+        return response;
     }
 
     @Transactional
@@ -133,27 +161,23 @@ public class ShipmentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Shipment not found"));
 
         try {
-            JSONObject options = new JSONObject();
-            options.put("razorpay_order_id", request.getRazorpayOrderId());
-            options.put("razorpay_payment_id", request.getRazorpayPaymentId());
-            options.put("razorpay_signature", request.getRazorpaySignature());
+            boolean status = paymentServiceClient.verifyPayment(
+                    shipmentId.toString(),
+                    request.getRazorpayOrderId(),
+                    request.getRazorpayPaymentId(),
+                    request.getRazorpaySignature()
+            );
 
-            boolean status = false;
-            if ("mock_signature".equals(request.getRazorpaySignature())) {
-                status = true;
-            } else {
-                status = Utils.verifyPaymentSignature(options, razorpayKeySecret);
-            }
             if (status) {
                 shipment.setPaymentStatus(PaymentStatus.SUCCESS);
                 shipment.setPaymentId(request.getRazorpayPaymentId());
                 shipment.setPaymentSignature(request.getRazorpaySignature());
                 shipmentRepository.save(shipment);
-                AuditLogService.logAction(shipment.getCustomer(), "PAYMENT_SUCCESS", "SHIPMENT", shipment.getId(), "Payment verified successfully", "0.0.0.0");
+                AuditLogService.logAction(shipment.getCustomer(), "PAYMENT_SUCCESS", "SHIPMENT", shipment.getId(), "Payment verified successfully via Payment Microservice", "0.0.0.0");
             } else {
                 shipment.setPaymentStatus(PaymentStatus.FAILED);
                 shipmentRepository.save(shipment);
-                throw new BadRequestException("Payment verification failed");
+                throw new BadRequestException("Payment verification failed by Payment Service");
             }
         } catch (Exception e) {
             throw new BadRequestException("Payment verification failed: " + e.getMessage());
@@ -389,6 +413,10 @@ public class ShipmentService {
 
         shipment.setStatus(target);
         Shipment saved = shipmentRepository.save(shipment);
+        
+        // Notify customer of shipment status change via RabbitMQ
+        sendStatusChangeNotification(saved, current, target);
+
         return mapToResponse(saved);
     }
 
@@ -563,6 +591,49 @@ public class ShipmentService {
             System.out.println("Published assignment notification to RabbitMQ for shipment: " + shipment.getTrackingNumber());
         } catch (Exception e) {
             System.err.println("Failed to publish notification to RabbitMQ: " + e.getMessage());
+        }
+    }
+
+    private void sendStatusChangeNotification(Shipment shipment, ShipmentStatus oldStatus, ShipmentStatus newStatus) {
+        try {
+            java.util.Map<String, Object> payload = new java.util.HashMap<>();
+            payload.put("to", shipment.getCustomer().getEmail());
+
+            String statusLabel = newStatus.name().replace("_", " ");
+            payload.put("subject", "Shipment Update: " + shipment.getTrackingNumber() + " is now " + statusLabel);
+
+            StringBuilder body = new StringBuilder();
+            body.append("Hello ").append(shipment.getCustomer().getName()).append(",\n\n");
+            body.append("Your shipment status has been updated to: ").append(statusLabel).append(".\n\n");
+            body.append("Tracking Number: ").append(shipment.getTrackingNumber()).append("\n");
+            body.append("Route: ").append(shipment.getPickupCity()).append(" -> ").append(shipment.getDropCity()).append("\n");
+
+            if (newStatus == ShipmentStatus.PICKED) {
+                body.append("Pickup Time: ").append(shipment.getActualPickupTime() != null ? shipment.getActualPickupTime().toString() : "Just now").append("\n");
+                body.append("Your cargo has been collected from the origin and is being prepared for transit.\n");
+            } else if (newStatus == ShipmentStatus.IN_TRANSIT) {
+                body.append("Your package is on the way to ").append(shipment.getDropCity()).append(".\n");
+                if (shipment.getTruck() != null) {
+                    body.append("Carrier Truck: ").append(shipment.getTruck().getRegistrationNumber()).append("\n");
+                }
+            } else if (newStatus == ShipmentStatus.DELIVERED) {
+                body.append("Delivery Completed: ").append(shipment.getActualDeliveryTime() != null ? shipment.getActualDeliveryTime().toString() : "Just now").append("\n");
+                body.append("Your shipment has reached the destination safely. Thank you for choosing EasyRoute!\n");
+            } else if (newStatus == ShipmentStatus.CANCELLED) {
+                body.append("Reason for Cancellation: ").append(shipment.getCancellationReason() != null ? shipment.getCancellationReason() : "Not specified").append("\n");
+            }
+
+            body.append("\nYou can track your shipment anytime by logging into your EasyRoute dashboard.\n\n");
+            body.append("Best regards,\nEasyRoute Operations Team");
+
+            payload.put("body", body.toString());
+            payload.put("type", "EMAIL");
+
+            String message = objectMapper.writeValueAsString(payload);
+            rabbitTemplate.convertAndSend("notification_exchange", "notification_routing_key", message);
+            System.out.println("Published status change [" + newStatus + "] notification to RabbitMQ for shipment: " + shipment.getTrackingNumber());
+        } catch (Exception e) {
+            System.err.println("Failed to publish status change notification to RabbitMQ: " + e.getMessage());
         }
     }
 }

@@ -48,6 +48,11 @@ public class ShipmentResponse {
     private String razorpayOrderId;
     private String razorpayKey;
     
+    // Microservice Observability: Payment Service Status & Body
+    private Integer paymentGatewayStatusCode;
+    private String paymentGatewayResponseBody;
+    private Boolean paymentGatewayFallbackActive;
+    
     private LocalDateTime scheduledPickupTime;
     private LocalDateTime actualPickupTime;
     private LocalDateTime actualDeliveryTime;

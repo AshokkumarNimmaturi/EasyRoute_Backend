@@ -43,4 +43,6 @@ public class ShipmentCreateRequest {
     private List<ShipmentItemDTO> items;
 
     private String paymentMode; // ONLINE or COD
+
+    private String idempotencyKey; // Unique UUID to prevent duplicate bookings / charges
 }

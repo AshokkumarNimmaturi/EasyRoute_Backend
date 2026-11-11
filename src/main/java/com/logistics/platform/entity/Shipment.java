@@ -124,6 +124,9 @@ public class Shipment extends BaseEntity {
     @Column(name = "razorpay_order_id")
     private String razorpayOrderId;
 
+    @Column(name = "idempotency_key", length = 120)
+    private String idempotencyKey;
+
     @Column(name = "payment_id")
     private String paymentId;
 
