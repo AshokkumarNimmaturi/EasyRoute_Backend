@@ -11,6 +11,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -42,6 +43,9 @@ public class User extends BaseEntity implements UserDetails {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+
+    @Column(name = "user_code", unique = true, updatable = false, length = 20)
+    private String userCode;
 
     @Builder.Default
     @Column(name = "is_active", nullable = false)
@@ -80,6 +84,17 @@ public class User extends BaseEntity implements UserDetails {
 
     @Column(name = "preferred_route_area", length = 255)
     private String preferredRouteArea;
+
+    @PrePersist
+    public void ensureUserCode() {
+        if (this.userCode == null || this.userCode.isBlank()) {
+            this.userCode = generateUserCode();
+        }
+    }
+
+    public static String generateUserCode() {
+        return "ER-U" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 7).toUpperCase();
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

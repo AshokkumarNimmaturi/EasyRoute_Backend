@@ -18,6 +18,8 @@ import com.logistics.platform.dto.request.RegisterRequest;
 import com.logistics.platform.dto.response.AuthResponse;
 import com.logistics.platform.dto.response.UserProfileResponse;
 import com.logistics.platform.entity.User;
+import com.logistics.platform.security.JwtTokenProvider;
+import com.logistics.platform.security.TokenBlacklistService;
 import com.logistics.platform.service.AuditLogService;
 import com.logistics.platform.service.AuthService;
 
@@ -34,6 +36,12 @@ public class AuthController {
     @Autowired
     private AuditLogService auditLogService;
 
+    @Autowired
+    private JwtTokenProvider tokenProvider;
+
+    @Autowired
+    private TokenBlacklistService tokenBlacklistService;
+
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);
@@ -49,6 +57,11 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<String>> logout(@AuthenticationPrincipal User user, HttpServletRequest httpRequest) {
+        String authHeader = httpRequest.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String jwt = authHeader.substring(7);
+            tokenBlacklistService.revokeToken(jwt, tokenProvider.getRemainingExpirationMs(jwt));
+        }
         if (user != null) {
             String ipAddress = httpRequest.getRemoteAddr();
             auditLogService.logAction(user, "LOGOUT", "USER_SESSION", user.getId(), "User logged out", ipAddress);

@@ -16,8 +16,11 @@ public class SupportTicketResponse {
     private String category;
     private String status;
     private String adminReply;
+    private String raisedById;
+    private String raisedByUserCode;
     private String raisedByName;
     private String raisedByEmail;
+    private String raisedByPhone;
     private String raisedByRole;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -30,8 +33,11 @@ public class SupportTicketResponse {
                 .category(ticket.getCategory())
                 .status(ticket.getStatus().name())
                 .adminReply(ticket.getAdminReply())
+                .raisedById(ticket.getRaisedBy().getId() != null ? ticket.getRaisedBy().getId().toString() : null)
+                .raisedByUserCode(ticket.getRaisedBy().getUserCode())
                 .raisedByName(ticket.getRaisedBy().getName())
                 .raisedByEmail(ticket.getRaisedBy().getEmail())
+                .raisedByPhone(ticket.getRaisedBy().getPhone())
                 .raisedByRole(ticket.getRaisedBy().getRole().name())
                 .createdAt(ticket.getCreatedAt())
                 .updatedAt(ticket.getUpdatedAt())

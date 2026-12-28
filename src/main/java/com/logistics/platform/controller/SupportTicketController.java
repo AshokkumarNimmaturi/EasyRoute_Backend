@@ -58,6 +58,16 @@ public class SupportTicketController {
     }
 
     /**
+     * Fetch full ticket details (ticket owner or Admin).
+     */
+    @GetMapping("/{ticketId}")
+    public ResponseEntity<ApiResponse<SupportTicketResponse>> getTicketById(
+            @PathVariable("ticketId") UUID ticketId) {
+        SupportTicketResponse ticket = supportTicketService.getTicketById(ticketId);
+        return ResponseEntity.ok(ApiResponse.success("Ticket details fetched", ticket));
+    }
+
+    /**
      * Admin can reply to and update status of a ticket.
      */
     @PutMapping("/admin/{ticketId}/reply")

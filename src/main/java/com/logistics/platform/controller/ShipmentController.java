@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -39,8 +40,17 @@ public class ShipmentController {
     public ResponseEntity<ApiResponse<ShipmentResponse>> bookShipment(
             @Valid @RequestBody ShipmentCreateRequest request,
             @AuthenticationPrincipal User user) {
-        
-        ShipmentResponse response = shipmentService.bookShipment(request, user.getEmail());
+
+        ShipmentResponse response;
+        try {
+            response = shipmentService.bookShipment(request, user.getEmail());
+        } catch (DataIntegrityViolationException ex) {
+            if (request.getIdempotencyKey() != null && !request.getIdempotencyKey().isBlank()) {
+                response = shipmentService.bookShipment(request, user.getEmail());
+            } else {
+                throw ex;
+            }
+        }
         return ResponseEntity.ok(ApiResponse.success("Shipment booked successfully", response));
     }
 

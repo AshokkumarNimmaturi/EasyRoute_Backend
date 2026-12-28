@@ -17,6 +17,7 @@ public class AuthResponse {
     @Builder.Default
     private String tokenType = "Bearer";
     private UUID id;
+    private String userCode;
     private String name;
     private String email;
     private Role role;

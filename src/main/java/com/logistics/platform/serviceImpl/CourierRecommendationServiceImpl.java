@@ -1,4 +1,6 @@
-package com.logistics.platform.service.pricing;
+package com.logistics.platform.serviceImpl;
+
+import com.logistics.platform.service.CourierRecommendationService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -6,13 +8,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import com.logistics.platform.dto.response.CourierOption;
 import com.logistics.platform.entity.Courier;
 
-@Component
-public class CourierRecommendationEngine {
+@Service
+public class CourierRecommendationServiceImpl implements CourierRecommendationService {
 
     public List<CourierOption> recommendCouriers(List<CourierOption> options, List<Courier> couriers) {
         // Score formula: (price_score * 0.4) + (speed_score * 0.2) + (success_score * 0.3) + (rto_score * 0.1)

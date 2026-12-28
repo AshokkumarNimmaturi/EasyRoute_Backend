@@ -32,8 +32,10 @@ public class ShipmentResponse {
     
     private String pickupAddress;
     private String pickupCity;
+    private String pickupPincode;
     private String dropAddress;
     private String dropCity;
+    private String dropPincode;
     
     private BigDecimal pickupLat;
     private BigDecimal pickupLng;
@@ -43,8 +45,13 @@ public class ShipmentResponse {
     
     private BigDecimal totalWeightKg;
     private BigDecimal estimatedCost;
+    private BigDecimal gstCharge;
+    private BigDecimal driverPayout;
+    private BigDecimal pickupPayout;
+    private BigDecimal platformProfit;
     private ShipmentStatus status;
     private PaymentStatus paymentStatus;
+    private String paymentMode;
     private String razorpayOrderId;
     private String razorpayKey;
     

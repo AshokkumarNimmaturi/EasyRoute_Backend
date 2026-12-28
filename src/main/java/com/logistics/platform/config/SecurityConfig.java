@@ -4,6 +4,7 @@ import com.logistics.platform.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -51,9 +52,17 @@ public class SecurityConfig {
                                 "/api/v1/auth/forgot-password",
                                 "/api/v1/auth/reset-password",
                                 "/api/v1/upload/files/**",
-                                "/api/v2/metadata/**")
+                                "/api/v1/versions/check")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/metadata/roles",
+                                "/api/v1/metadata/truck-types",
+                                "/api/v2/metadata/roles",
+                                "/api/v2/metadata/truck-types")
                         .permitAll()
                         // Role restrictions
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/metadata/ui-config/**", "/api/v2/metadata/ui-config/**")
+                        .hasRole("ADMIN")
                         .requestMatchers("/api/v1/shipments/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/trucks/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
