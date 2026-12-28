@@ -15,6 +15,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class UserProfileResponse {
     private UUID id;
+    private String userCode;
     private String name;
     private String email;
     private String phone;

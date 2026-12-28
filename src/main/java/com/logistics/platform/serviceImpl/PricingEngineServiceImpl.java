@@ -1,4 +1,9 @@
-package com.logistics.platform.service.pricing;
+package com.logistics.platform.serviceImpl;
+
+import com.logistics.platform.service.CourierRecommendationService;
+import com.logistics.platform.service.PricingEngineService;
+import com.logistics.platform.service.RateCardService;
+import com.logistics.platform.service.ZoneDetectionService;
 
 import com.logistics.platform.dto.request.PricingCalculateRequest;
 import com.logistics.platform.dto.response.CourierOption;
@@ -20,10 +25,10 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class PricingEngineService {
+public class PricingEngineServiceImpl implements PricingEngineService {
 
-    private final ZoneDetectionStrategy zoneDetectionStrategy;
-    private final CourierRecommendationEngine courierRecommendationEngine;
+    private final ZoneDetectionService zoneDetectionService;
+    private final CourierRecommendationService courierRecommendationService;
     private final CourierRepository courierRepository;
     private final RateCardRepository rateCardRepository;
     private final SellerContractRepository sellerContractRepository;
@@ -34,14 +39,17 @@ public class PricingEngineService {
     public PricingCalculateResponse calculatePricing(PricingCalculateRequest request) {
         // Step 1: Calculate volumetric weight
         // Formula: (length * breadth * height) / 5000
-        BigDecimal volume = request.getLength().multiply(request.getBreadth()).multiply(request.getHeight());
+        BigDecimal length = request.getLength() != null ? request.getLength() : BigDecimal.ZERO;
+        BigDecimal breadth = request.getBreadth() != null ? request.getBreadth() : BigDecimal.ZERO;
+        BigDecimal height = request.getHeight() != null ? request.getHeight() : BigDecimal.ZERO;
+        BigDecimal volume = length.multiply(breadth).multiply(height);
         BigDecimal volumetricWeight = volume.divide(BigDecimal.valueOf(5000), 3, RoundingMode.HALF_UP);
 
         // Step 2: Calculate chargeable weight
         BigDecimal chargeableWeight = request.getActualWeight().max(volumetricWeight);
 
         // Step 3: Detect shipping zone
-        ZoneType zone = zoneDetectionStrategy.detectZone(request.getPickupPincode(), request.getDeliveryPincode());
+        ZoneType zone = zoneDetectionService.detectZone(request.getPickupPincode(), request.getDeliveryPincode());
 
         // Setup Seller Contract context if provided
         User seller = null;
@@ -49,8 +57,11 @@ public class PricingEngineService {
             seller = userRepository.findByEmail(request.getSellerEmail()).orElse(null);
         }
 
-        // Step 4: Fetch active Rate Cards for the detected Zone
+        // Step 4: Fetch active Rate Cards for the detected Zone (fallback to NATIONAL if zone has no specific slabs)
         List<RateCard> rateCards = rateCardRepository.findByZoneTypeAndActiveTrue(zone);
+        if (rateCards.isEmpty() && zone != ZoneType.NATIONAL) {
+            rateCards = rateCardRepository.findByZoneTypeAndActiveTrue(ZoneType.NATIONAL);
+        }
         List<CourierOption> options = new ArrayList<>();
         List<Courier> activeCouriers = courierRepository.findByActiveTrueOrderByPriorityAsc();
         
@@ -66,15 +77,22 @@ public class PricingEngineService {
 
                 Courier courier = card.getCourier();
 
-                // Step 5: Calculate Freight
+                // Step 5: Calculate Freight (basePrice for first kg in slab + additionalWeightPrice per extra kg)
                 BigDecimal freight = card.getBasePrice();
-                // If there's an additional weight concept beyond base, logic could be expanded here.
-                // Assuming basePrice covers the slab.
+                if (card.getAdditionalWeightPrice() != null
+                        && card.getAdditionalWeightPrice().compareTo(BigDecimal.ZERO) > 0) {
+                    BigDecimal extraUnits = chargeableWeight.subtract(card.getWeightFrom())
+                            .setScale(0, RoundingMode.CEILING)
+                            .subtract(BigDecimal.ONE)
+                            .max(BigDecimal.ZERO);
+                    freight = freight.add(extraUnits.multiply(card.getAdditionalWeightPrice()));
+                }
 
                 // Step 6: COD Charges
                 BigDecimal codCharge = BigDecimal.ZERO;
                 if ("COD".equalsIgnoreCase(request.getPaymentMode())) {
-                    BigDecimal percentageFee = request.getCodAmount()
+                    BigDecimal codAmt = request.getCodAmount() != null ? request.getCodAmount() : BigDecimal.ZERO;
+                    BigDecimal percentageFee = codAmt
                             .multiply(card.getCodPercentage() != null ? card.getCodPercentage().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP) : BigDecimal.ZERO);
                     BigDecimal fixedFee = card.getCodFixedFee() != null ? card.getCodFixedFee() : BigDecimal.ZERO;
                     codCharge = percentageFee.max(fixedFee);
@@ -113,26 +131,11 @@ public class PricingEngineService {
 
                 // Step 10: Final Total
                 BigDecimal total = subTotal.add(gstCharge);
-                
-                // Step 11: Revenue Split
-                BigDecimal adminMargin = BigDecimal.ZERO;
-                if (adminRate != null && adminRate.getCommissionPercentage() != null) {
-                    adminMargin = total.multiply(adminRate.getCommissionPercentage().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP));
-                }
-                
-                BigDecimal driverPayout = BigDecimal.ZERO;
-                if (driverRate != null) {
-                    BigDecimal driverBase = driverRate.getBaseFare() != null ? driverRate.getBaseFare() : BigDecimal.ZERO;
-                    BigDecimal driverComm = driverRate.getCommissionPercentage() != null 
-                        ? total.multiply(driverRate.getCommissionPercentage().divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP))
-                        : BigDecimal.ZERO;
-                    driverPayout = driverBase.add(driverComm);
-                }
-                
-                BigDecimal pickupPayout = BigDecimal.ZERO;
-                if (pickupRate != null && pickupRate.getFixedFee() != null) {
-                    pickupPayout = pickupRate.getFixedFee();
-                }
+
+                // Step 11: Reconciled Pre-GST Revenue Split (guarantees platform profit >= min admin margin and payouts <= subTotal)
+                RateCardService.RevenueSplit split = rateCardService.calculateShipmentSplit(
+                        subTotal, gstCharge, null, null, true
+                );
 
                 options.add(CourierOption.builder()
                         .courierId(courier.getId())
@@ -143,16 +146,16 @@ public class PricingEngineService {
                         .gstCharge(gstCharge.setScale(2, RoundingMode.HALF_UP))
                         .remoteCharge(remoteCharge.setScale(2, RoundingMode.HALF_UP))
                         .total(total.setScale(2, RoundingMode.HALF_UP))
-                        .driverPayout(driverPayout.setScale(2, RoundingMode.HALF_UP))
-                        .pickupPayout(pickupPayout.setScale(2, RoundingMode.HALF_UP))
-                        .adminMargin(adminMargin.setScale(2, RoundingMode.HALF_UP))
+                        .driverPayout(split.driverPayout())
+                        .pickupPayout(split.pickupPayout())
+                        .adminMargin(split.platformProfit())
                         .etaDays(courier.getAvgDeliveryDays() != null ? courier.getAvgDeliveryDays() : 3)
                         .build());
             }
         }
 
         // Apply Recommendation Engine to filter to top 3
-        List<CourierOption> topOptions = courierRecommendationEngine.recommendCouriers(options, activeCouriers);
+        List<CourierOption> topOptions = courierRecommendationService.recommendCouriers(options, activeCouriers);
 
         return PricingCalculateResponse.builder()
                 .zone(zone)

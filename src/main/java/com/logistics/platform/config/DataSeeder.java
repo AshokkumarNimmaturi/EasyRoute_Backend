@@ -9,6 +9,8 @@ import com.logistics.platform.entity.Role;
 import com.logistics.platform.entity.User;
 import com.logistics.platform.repository.UserRepository;
 
+import java.util.List;
+
 import org.springframework.lang.NonNull;
 
 @Component
@@ -23,10 +25,31 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     public void run(@NonNull String... args) throws Exception {
         seedAdminUser();
+        backfillMissingUserCodes();
         seedUserRateCards();
         seedCouriersAndRateCards();
         seedLandingPageData();
         seedVersionControlInfo();
+        seedTruckTypesMetadata();
+    }
+
+    private void backfillMissingUserCodes() {
+        List<User> users = userRepository.findAll();
+        boolean updatedAny = false;
+        for (User user : users) {
+            if (user.getUserCode() == null || user.getUserCode().isBlank()) {
+                String code;
+                do {
+                    code = User.generateUserCode();
+                } while (userRepository.existsByUserCode(code));
+                user.setUserCode(code);
+                userRepository.save(user);
+                updatedAny = true;
+            }
+        }
+        if (updatedAny) {
+            System.out.println("DataSeeder: Backfilled unique Platform User IDs (userCode) for existing users.");
+        }
     }
 
     @Autowired
@@ -107,6 +130,20 @@ public class DataSeeder implements CommandLineRunner {
                 """;
             com.logistics.platform.entity.UiMetadata metadata = com.logistics.platform.entity.UiMetadata.builder()
                 .category("VERSION_CONTROL_INFO")
+                .value(jsonPayload)
+                .build();
+            uiMetadataRepository.save(metadata);
+        }
+    }
+
+    private void seedTruckTypesMetadata() {
+        if (uiMetadataRepository.findByCategory("TRUCK_TYPES").isEmpty()) {
+            System.out.println("DataSeeder: Seeding Truck Types Metadata...");
+            String jsonPayload = """
+                ["MINI", "MEDIUM", "LARGE", "HEAVY", "TWO_WHEELER"]
+                """.trim();
+            com.logistics.platform.entity.UiMetadata metadata = com.logistics.platform.entity.UiMetadata.builder()
+                .category("TRUCK_TYPES")
                 .value(jsonPayload)
                 .build();
             uiMetadataRepository.save(metadata);

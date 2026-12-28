@@ -29,6 +29,10 @@ public class ShipmentCreateRequest {
     @NotBlank(message = "Drop city is required")
     private String dropCity;
 
+    private String pickupPincode;
+    private String dropPincode;
+    private java.util.UUID courierId;
+
     private BigDecimal pickupLat;
     private BigDecimal pickupLng;
     private BigDecimal dropLat;

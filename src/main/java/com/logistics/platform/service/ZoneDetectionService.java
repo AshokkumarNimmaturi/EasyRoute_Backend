@@ -1,7 +1,8 @@
-package com.logistics.platform.service.pricing;
+package com.logistics.platform.service;
 
 import com.logistics.platform.entity.ZoneType;
 
-public interface ZoneDetectionStrategy {
+public interface ZoneDetectionService {
+
     ZoneType detectZone(String sourcePincode, String destinationPincode);
 }

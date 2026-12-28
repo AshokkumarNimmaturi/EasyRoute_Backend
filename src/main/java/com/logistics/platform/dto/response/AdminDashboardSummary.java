@@ -24,6 +24,9 @@ public class AdminDashboardSummary {
     private long activeTrucks;
     
     private BigDecimal totalRevenue;
+    private BigDecimal totalGst;
+    private BigDecimal driverPayouts;
+    private BigDecimal pickupPayouts;
     private BigDecimal totalPayouts;
     private BigDecimal platformProfit;
 }

@@ -6,6 +6,7 @@ import com.logistics.platform.dto.payment.PaymentOrderResponse;
 import com.logistics.platform.dto.payment.PaymentVerifyDto;
 import com.logistics.platform.dto.payment.PaymentVerifyResponse;
 import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +31,9 @@ public class PaymentServiceClient {
     }
 
     /**
-     * Calls PAYMENT-SERVICE via Eureka-discovered, load-balanced OpenFeign.
+     * Calls PAYMENT-SERVICE via Eureka-discovered, load-balanced OpenFeign with Resilience4j circuit breaker.
      */
+    @CircuitBreaker(name = "paymentService", fallbackMethod = "createPaymentOrderFallback")
     public PaymentOrderResult createPaymentOrder(UUID shipmentId, BigDecimal amount, String customerEmail, String idempotencyKey) {
         PaymentOrderRequest request = PaymentOrderRequest.builder()
                 .shipmentId(shipmentId != null ? shipmentId.toString() : null)
@@ -46,47 +48,51 @@ public class PaymentServiceClient {
         log.info("Request: {}", request);
         log.info("================================================================================");
 
-        try {
-            ResponseEntity<PaymentOrderResponse> response = paymentFeignClient.createOrder(request);
-            int statusCode = response.getStatusCode().value();
-            PaymentOrderResponse body = response.getBody();
-            String rawJson = objectMapper.writeValueAsString(body);
+        ResponseEntity<PaymentOrderResponse> response = paymentFeignClient.createOrder(request);
+        int statusCode = response.getStatusCode().value();
+        PaymentOrderResponse body = response.getBody();
+        String rawJson = serializeQuietly(body);
 
-            log.info("================================================================================");
-            log.info("[FEIGN RESPONSE] <- Received from PAYMENT-SERVICE");
-            log.info("Status Code: {} {}", statusCode, response.getStatusCode());
-            log.info("Response Body: {}", rawJson);
-            log.info("================================================================================");
+        log.info("================================================================================");
+        log.info("[FEIGN RESPONSE] <- Received from PAYMENT-SERVICE");
+        log.info("Status Code: {} {}", statusCode, response.getStatusCode());
+        log.info("Response Body: {}", rawJson);
+        log.info("================================================================================");
 
-            if (body != null && body.isSuccess()) {
-                return PaymentOrderResult.success(statusCode, rawJson, body.getOrderId(), body.getRazorpayKeyId());
-            } else {
-                return PaymentOrderResult.fallback(statusCode, rawJson, body != null ? body.getMessage() : "Payment order creation failed");
-            }
+        if (body != null && body.isSuccess()) {
+            return PaymentOrderResult.success(statusCode, rawJson, body.getOrderId(), body.getRazorpayKeyId());
+        }
+        return PaymentOrderResult.fallback(statusCode, rawJson, body != null ? body.getMessage() : "Payment order creation failed");
+    }
 
-        } catch (FeignException ex) {
-            int statusCode = ex.status() > 0 ? ex.status() : 503;
-            String responseBody = ex.contentUTF8();
+    public PaymentOrderResult createPaymentOrderFallback(
+            UUID shipmentId, BigDecimal amount, String customerEmail, String idempotencyKey, Throwable ex) {
+        if (ex instanceof FeignException feignEx) {
+            int statusCode = feignEx.status() > 0 ? feignEx.status() : 503;
+            String responseBody = feignEx.contentUTF8();
             if (responseBody == null || responseBody.isBlank()) {
-                responseBody = "{\"status\": " + statusCode + ", \"message\": \"" + ex.getMessage() + "\"}";
+                responseBody = "{\"status\": " + statusCode + ", \"message\": \"" + feignEx.getMessage() + "\"}";
             }
-
-            log.error("================================================================================");
-            log.error("[FEIGN DOWNSTREAM FAILURE] <- PAYMENT-SERVICE returned status: {}", statusCode);
-            log.error("Error: {}", ex.getMessage());
-            log.error("================================================================================");
-
+            log.error("[FEIGN DOWNSTREAM FAILURE] <- PAYMENT-SERVICE returned status: {} ({})", statusCode, feignEx.getMessage());
             return PaymentOrderResult.fallback(statusCode, responseBody, "Payment Service is unavailable (HTTP " + statusCode + ")");
-        } catch (Exception ex) {
-            log.error("[UNEXPECTED ERROR] Feign call failed: {}", ex.getMessage(), ex);
-            String fallbackJson = "{\"status\": 503, \"error\": \"Client Exception\", \"message\": \"" + ex.getMessage() + "\"}";
-            return PaymentOrderResult.fallback(503, fallbackJson, ex.getMessage());
+        }
+        log.error("[CIRCUIT BREAKER / FALLBACK] PAYMENT-SERVICE call failed: {}", ex.getMessage());
+        String fallbackJson = "{\"status\": 503, \"error\": \"Service Unavailable\", \"message\": \"" + ex.getMessage() + "\"}";
+        return PaymentOrderResult.fallback(503, fallbackJson, ex.getMessage());
+    }
+
+    private String serializeQuietly(Object body) {
+        try {
+            return objectMapper.writeValueAsString(body);
+        } catch (Exception e) {
+            return String.valueOf(body);
         }
     }
 
     /**
-     * Delegates payment verification to PAYMENT-SERVICE via OpenFeign.
+     * Delegates payment verification to PAYMENT-SERVICE via OpenFeign with Resilience4j circuit breaker.
      */
+    @CircuitBreaker(name = "paymentService", fallbackMethod = "verifyPaymentFallback")
     public boolean verifyPayment(String shipmentId, String razorpayOrderId, String razorpayPaymentId, String razorpaySignature) {
         PaymentVerifyDto payload = PaymentVerifyDto.builder()
                 .shipmentId(shipmentId)
@@ -97,14 +103,15 @@ public class PaymentServiceClient {
 
         log.info("[FEIGN REQUEST] -> Verifying Payment via PAYMENT-SERVICE");
 
-        try {
-            ResponseEntity<PaymentVerifyResponse> response = paymentFeignClient.verifyPayment(payload);
-            PaymentVerifyResponse body = response.getBody();
-            log.info("[FEIGN RESPONSE] <- Status: {}, Body: {}", response.getStatusCode(), body);
-            return body != null && body.isVerified();
-        } catch (Exception e) {
-            log.error("[FEIGN VERIFY FAILED] Payment Service verification call failed: {}", e.getMessage());
-            return false;
-        }
+        ResponseEntity<PaymentVerifyResponse> response = paymentFeignClient.verifyPayment(payload);
+        PaymentVerifyResponse body = response.getBody();
+        log.info("[FEIGN RESPONSE] <- Status: {}, Body: {}", response.getStatusCode(), body);
+        return body != null && body.isVerified();
+    }
+
+    public boolean verifyPaymentFallback(
+            String shipmentId, String razorpayOrderId, String razorpayPaymentId, String razorpaySignature, Throwable ex) {
+        log.error("[FEIGN VERIFY FALLBACK] Payment Service verification failed: {}", ex.getMessage());
+        return false;
     }
 }

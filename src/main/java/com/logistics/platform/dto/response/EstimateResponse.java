@@ -14,4 +14,11 @@ public class EstimateResponse {
     private BigDecimal distanceKm;
     private BigDecimal estimatedCost;
     private BigDecimal totalWeightKg;
+    private String zone;
+    private String courierName;
+    private BigDecimal freight;
+    private BigDecimal fuelCharge;
+    private BigDecimal codCharge;
+    private BigDecimal remoteCharge;
+    private BigDecimal gstCharge;
 }

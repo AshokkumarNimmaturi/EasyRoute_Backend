@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -23,7 +24,15 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "shipments")
+@Table(
+    name = "shipments",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_shipment_customer_idempotency",
+            columnNames = {"customer_id", "idempotency_key"}
+        )
+    }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -117,11 +126,20 @@ public class Shipment extends BaseEntity {
     @Column(name = "estimated_cost", nullable = false, precision = 10, scale = 2)
     private BigDecimal estimatedCost; // Total charge
 
+    @Column(name = "driver_payout", precision = 10, scale = 2)
+    private BigDecimal driverPayout;
+
+    @Column(name = "pickup_payout", precision = 10, scale = 2)
+    private BigDecimal pickupPayout;
+
+    @Column(name = "platform_profit", precision = 10, scale = 2)
+    private BigDecimal platformProfit;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ShipmentStatus status;
 
-    @Column(name = "razorpay_order_id")
+    @Column(name = "razorpay_order_id", unique = true)
     private String razorpayOrderId;
 
     @Column(name = "idempotency_key", length = 120)

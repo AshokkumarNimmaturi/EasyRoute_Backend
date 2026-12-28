@@ -19,4 +19,6 @@ public interface ShipmentRepository extends JpaRepository<Shipment, UUID> {
     List<Shipment> findByStatusIn(List<ShipmentStatus> statuses);
     List<Shipment> findByStatusAndPickupCityAndDropCity(ShipmentStatus status, String pickupCity, String dropCity);
     java.util.Optional<Shipment> findByIdempotencyKey(String idempotencyKey);
+    java.util.Optional<Shipment> findByCustomerAndIdempotencyKey(User customer, String idempotencyKey);
+    java.util.Optional<Shipment> findByRazorpayOrderId(String razorpayOrderId);
 }
